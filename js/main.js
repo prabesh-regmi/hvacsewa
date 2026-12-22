@@ -78,6 +78,58 @@ if (hs && window.HERO_IMAGES?.length) {
   }
 }
 
+const tour = $('.process');
+if (tour) {
+  const stages = $$('.process-steps button', tour);
+  const toggle = $('.tour-toggle', tour);
+  const progress = $('.tour-progress', tour);
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  let current = 0;
+
+  function select(index) {
+    current = index;
+    tour.dataset.stage = stages[index].dataset.stage;
+    stages.forEach((step, i) => step.setAttribute('aria-pressed', String(i === index)));
+  }
+
+  function pause(paused) {
+    tour.classList.toggle('paused', paused);
+    toggle.textContent = paused ? 'Play tour' : 'Pause tour';
+  }
+
+  function applyPreference() {
+    toggle.hidden = motion.matches;
+    tour.classList.toggle('playing', !motion.matches);
+    pause(motion.matches);
+  }
+
+  // Choosing a stage lets its illustration play once and keeps it on screen.
+  stages.forEach((step, i) => step.addEventListener('click', () => {
+    tour.classList.remove('playing', 'paused');
+    toggle.textContent = 'Play tour';
+    select(i);
+  }));
+  toggle.addEventListener('click', () => {
+    const running = tour.classList.contains('playing') && !tour.classList.contains('paused');
+    tour.classList.add('playing');
+    pause(running);
+  });
+
+  // The progress bar is the tour clock, so pausing also preserves time remaining.
+  progress.addEventListener('animationiteration', event => {
+    if (event.animationName !== 'tour-time') return;
+    select((current + 1) % stages.length);
+  });
+  if ('IntersectionObserver' in window) {
+    tour.classList.add('offscreen');
+    new IntersectionObserver(([entry]) => {
+      tour.classList.toggle('offscreen', !entry.isIntersecting);
+    }).observe($('.process-scene', tour));
+  }
+  motion.addEventListener('change', applyPreference);
+  applyPreference();
+}
+
 const room = $('.airflow');
 if (room) {
   const buttons = $$('.air-modes button', room);
