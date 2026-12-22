@@ -33,6 +33,44 @@ if ('IntersectionObserver' in window) {
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
 $$('.rv').forEach(el=>{el.classList.add('reveal');io.observe(el)});
 }
+// Keep the final text available to screen readers while a visual counter runs once.
+function countUp(value, motion) {
+  const parts = value.textContent.trim().match(/^(\d+)(.*)$/);
+  if (!parts || motion.matches) return;
+  const total = Number(parts[1]), suffix = parts[2];
+  const counter = document.createElement('i');
+  counter.setAttribute('aria-hidden', 'true');
+  counter.textContent = '0' + suffix;
+  value.classList.add('counting');
+  value.append(counter);
+
+  function finish() {
+    observer.disconnect();
+    motion.removeEventListener('change', finish);
+    value.classList.remove('counting');
+    counter.remove();
+  }
+  const observer = new IntersectionObserver(([entry]) => {
+    if (entry.intersectionRatio < 0.5) return;
+    observer.disconnect();
+    const start = performance.now();
+    function tick(now) {
+      if (!counter.isConnected) return;
+      const progress = Math.max(0, (now - start) / 1400);
+      if (progress >= 1) return finish();
+      const eased = 1 - (1 - progress) ** 2;
+      counter.textContent = Math.round(total * eased) + suffix;
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }, {threshold: 0.5});
+  motion.addEventListener('change', finish);
+  observer.observe(value);
+}
+if ('IntersectionObserver' in window) {
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  $$('.stats .stat b').forEach(value => countUp(value, motion));
+}
 // image fallback
 $$('img[data-fallback]').forEach(img=>img.addEventListener('error',()=>{const d=document.createElement('div');d.className='init';d.textContent=img.dataset.fallback;img.replaceWith(d)}));
 $$('.logo img').forEach(img=>img.addEventListener('error',()=>{img.style.display='none';img.nextElementSibling.style.display='block'}));

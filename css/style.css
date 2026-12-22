@@ -49,6 +49,8 @@ header.nav.scrolled{border-color:var(--line);box-shadow:0 6px 24px rgba(10,31,60
 .stats .grid{display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-radius:24px;box-shadow:var(--shadow2);padding:34px 20px}
 .stat{text-align:center;padding:0 12px;border-right:1px solid var(--line)}.stat:last-child{border:0}
 .stat b{font-family:Fraunces,serif;font-size:2.6rem;color:var(--blue-d);display:block;line-height:1.1}.stat span{color:var(--mute);font-size:.9rem}
+.stat b.counting{position:relative;color:transparent}
+.stat b.counting i{position:absolute;inset:0;color:var(--blue-d);font:inherit;font-variant-numeric:tabular-nums}
 /* cards */
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:26px}
 .card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:34px 30px;transition:.35s;position:relative;overflow:hidden}
