@@ -35,6 +35,7 @@
 .detail details p{padding-bottom:24px}
 .related{padding:28px;border:1px solid var(--line);border-radius:20px}
 .related h3{margin-bottom:12px}
+.related a+h3{margin-top:22px}
 .related a{color:var(--navy2);font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:13px 0}
 .related a+a{border-top:1px solid var(--line)}
 .related span,.related a:hover,.detail .link:hover{color:#136a94}

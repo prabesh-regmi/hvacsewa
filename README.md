@@ -23,26 +23,38 @@ Visit [localhost:8000](http://127.0.0.1/). Press **Ctrl+C** to stop the server. 
 | Service cards and full guides | [services.html](services.html) and [tools/services.mjs](tools/services.mjs) |
 | Project cards, photos and planning notes | [projects.html](projects.html), [img/projects/](img/projects/) and [tools/projects.mjs](tools/projects.mjs) |
 | Detail page templates and interactive diagrams | [tools/build-details.mjs](tools/build-details.mjs) and [tools/diagrams.mjs](tools/diagrams.mjs) |
+| Search titles and descriptions | [tools/search-copy.mjs](tools/search-copy.mjs) |
+| Public URLs, business details, structured data and social previews | [tools/seo.mjs](tools/seo.mjs) |
 | Shared styling and behaviour | [css/](css/) and [js/](js/) |
 
-### Rebuild detail pages
+### Rebuild the site and check SEO
 
-After changing a catalog, detail template, guide or diagram, run the generator from the repository root. It uses only Node.js built-in modules and has been tested with Node.js 22.
+After editing any page or search copy, run the generator and checks from the repository root. They use only Node.js built-in modules and have been tested with Node.js 22.
 
 ```sh
 node tools/build-details.mjs
+node tools/check-seo.mjs
 git status --short
 ```
 
-The generator overwrites the detail pages in [services/](services/) and [projects/](projects/). It also refreshes the service selector in [contact.html](contact.html). **Edit the sources above and commit the generated files alongside them.**
+The generator updates the marked SEO blocks in the five root HTML files and the service selector in [contact.html](contact.html). It rebuilds the directory pages below, the service and project details, [sitemap.xml](sitemap.xml) and [robots.txt](robots.txt). **Edit the sources above and commit the generated files alongside them.**
 
-To add a service or project, copy an existing catalog card and give its `<article>` a unique ID. Use the same ID as the key in the matching `.mjs` file and in the detail link. For example, `maintenance` maps to [services/maintenance.html](services/maintenance.html). When removing or renaming an entry, also remove the obsolete HTML file and update links to it.
+The public routes preserve the existing addresses at [hvacsewa.com](https://hvacsewa.com/). The flat HTML files also work for older preview links. Their canonical tags point to the directory URLs.
+
+| Editable source | Public path | Generated file |
+| --- | --- | --- |
+| `services.html` | `/services/` | `services/index.html` |
+| `projects.html` | `/projects/` | `projects/index.html` |
+| `about.html` | `/about-us/` | `about-us/index.html` |
+| `contact.html` | `/contact-us/` | `contact-us/index.html` |
+
+To add a service or project, copy an existing catalog card and give its `<article>` a unique ID. Use the same ID as the key in the matching `.mjs` file and in the detail link. For example, `maintenance` maps to [services/maintenance.html](services/maintenance.html) and the `services/maintenance` entry in [tools/search-copy.mjs](tools/search-copy.mjs). When removing or renaming an entry, update its search copy and links and remove the obsolete HTML file.
 
 The five top-level HTML pages each contain their own header and footer. Update all five for shared navigation changes, then rebuild. Detail pages inherit their navigation from the corresponding catalog.
 
 ### Quote requests
 
-Links such as [contact.html?service=maintenance#contactForm](contact.html?service=maintenance#contactForm) select a service and scroll to the form. [js/main.js](js/main.js) validates the fields and opens WhatsApp with a draft. The visitor reviews the message and presses **Send** in WhatsApp. The site has no server-side inbox or database.
+Links such as [a maintenance inquiry](contact-us/?service=maintenance#contactForm) select a service and scroll to the form. [js/main.js](js/main.js) validates the fields and opens WhatsApp with a draft. The visitor reviews the message and presses **Send** in WhatsApp. The site has no server-side inbox or database.
 
 ## Publish on GitHub Pages
 
@@ -58,6 +70,12 @@ GitHub Pages can serve the checked-in files directly. Keep internal URLs relativ
 - Open a project through its sector filter and try the photo viewer and detail link.
 - Check the mobile menu, animation controls and office maps on Home and Contact.
 - Open a nested detail URL directly and verify its images, navigation and related links.
+
+## Launch on hvacsewa.com
+
+The canonical URLs, social images and sitemap use `https://hvacsewa.com/` even when previewing on GitHub Pages. Keep the site's directory structure when replacing the existing website. Configure the host to serve `index.html` for directory requests.
+
+After switching the domain to the new build, test the four original routes above and a detail page. Check that [the sitemap](https://hvacsewa.com/sitemap.xml) and [robots.txt](https://hvacsewa.com/robots.txt) serve the new files. Submit the sitemap in [Google Search Console](https://search.google.com/search-console) and inspect the homepage and a service URL.
 
 ## Fonts
 

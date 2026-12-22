@@ -5,11 +5,14 @@ import {fileURLToPath} from 'node:url';
 import services from './services.mjs';
 import projects from './projects.mjs';
 import {diagram} from './diagrams.mjs';
+import {directories, withSeo, writeSitemap} from './seo.mjs';
 
 process.chdir(fileURLToPath(new URL('../', import.meta.url)));
 const escape = s => s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
 const read = name => readFileSync(name+'.html','utf8');
 const catalogs = {services:read('services'),projects:read('projects')};
+const pages = ['index',...Object.keys(directories)];
+const nested = html => html.replace(/(href|src)="(?!https?:|mailto:|tel:|#)(?:\.\/)?/g,'$1="../');
 const cards = {};
 for (const [section, source] of Object.entries(catalogs)) {
   mkdirSync(section,{recursive:true});
@@ -45,16 +48,14 @@ function render(section,id,service,heading,summary,body) {
   const project = section==='projects';
   const card = cards[section][id];
   const group = project?'Projects':'Services';
-  const link = '../contact.html?service='+service+'#contactForm';
+  const link = '../contact-us/?service='+service+'#contactForm';
   const prefix = catalog.slice(0,catalog.indexOf('<main>'))
-    .replace(/<title>.*?\n/,`<title>${heading} | HVAC Sewa Nepal</title><meta name="description" content="${summary}">\n`)
     .replace('</head>','<link rel="stylesheet" href="css/details.css"></head>')
     .replace('aria-current="page"','aria-current="true"')
-    .replace('contact.html#contactForm','contact.html?service='+service+'#contactForm');
+    .replace('contact-us/#contactForm','contact-us/?service='+service+'#contactForm');
   const suffix = catalog.slice(catalog.indexOf('<footer>'))
     .replace('<script src="js/projects.js"></script>','')
     .replace('</body>','<script src="js/details.js"></script></body>');
-  const nested = html => html.replace(/(href|src)="(?!https?:|mailto:|tel:|#)/g,'$1="../');
   const actions = service==='emergency'
     ? '<a class="btn btn-primary" href="tel:+9779851126882">Call 9851126882</a><a class="btn btn-ghost" href="https://wa.me/9779851148141">WhatsApp</a>'
     : `<a class="btn btn-primary" href="${link}">${project?'Discuss a similar project':'Get a Free Quote'}</a><a class="btn btn-ghost" href="tel:+9779851126882">Call 9851126882</a>`;
@@ -65,7 +66,7 @@ function render(section,id,service,heading,summary,body) {
   <section class="detail-intro">
     <div class="container">
       <div>
-        <nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> / <a href="../${section}.html">${group}</a> / ${project?card.category:card.title}</nav>
+        <nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a> / <a href="../${section}/">${group}</a> / ${card.title}</nav>
         <h1>${heading}</h1>
         <p>${summary}</p>
         <div class="detail-actions">${actions}</div>
@@ -84,10 +85,17 @@ function render(section,id,service,heading,summary,body) {
   </section>
 </main>
 ${nested(suffix)}`;
-  writeFileSync(`${section}/${id}.html`,html);
+  const key = section+'/'+id;
+  pages.push(key);
+  writeFileSync(key+'.html',withSeo(html,key,{
+    ...card, title:card.title.replaceAll('&amp;','&'), alt:card.alt?.replaceAll('&amp;','&')
+  }));
 }
 
+for (const key of pages) writeFileSync(key+'.html',withSeo(read(key),key));
+
 for(const [id,s] of Object.entries(services)){
+  const examples = Object.keys(projects).filter(key=>projects[key][0]===id).slice(0,3);
   const body=`<section class="container guide split">
     <div>
       <span class="eyebrow">What to expect</span>
@@ -102,7 +110,7 @@ for(const [id,s] of Object.entries(services)){
     <div class="container split">
       <div><span class="eyebrow">Local example</span><h2>${escape(s.local[0])}</h2><p>${escape(s.local[1])}</p></div>
       <div class="prepare"><h3>What to share with us</h3><p>${escape(s.prepare)}</p>
-        <a class="link" href="../contact.html?service=${id}#contactForm">Start an inquiry →</a>
+        <a class="link" href="../contact-us/?service=${id}#contactForm">Start an inquiry →</a>
       </div>
     </div>
   </section>
@@ -114,7 +122,9 @@ for(const [id,s] of Object.entries(services)){
     <nav class="related" aria-label="Related services">
       <h3>Related services</h3>
       ${s.related.map(other=>`<a href="${other}.html">${cards.services[other].title} <span>→</span></a>`).join('\n      ')}
-      <a href="../services.html">All services <span>↗</span></a>
+      <a href="../services/">All services <span>↗</span></a>${examples.length ? `
+      <h3>Projects in Nepal</h3>
+      ${examples.map(key=>`<a href="../projects/${key}.html">${cards.projects[key].title} <span>→</span></a>`).join('\n      ')}` : ''}
     </nav>
   </section>`;
   render('services',id,id,escape(s.title),escape(s.intro),body);
@@ -137,7 +147,7 @@ for (const [id,[service,heading,context,...points]] of Object.entries(projects))
   <nav class="container related project-next" aria-label="More projects">
     <h3>More in this sector</h3>
     ${similar.map(([key,item])=>`<a href="${key}.html">${item.title} <span>→</span></a>`).join('')}
-    <a href="../projects.html">All projects <span>↗</span></a>
+    <a href="../projects/">All projects <span>↗</span></a>
   </nav>`;
   render('projects',id,service,card.title,card.summary,body);
 }
@@ -146,3 +156,10 @@ const form=read('contact');
 const options=Object.keys(cards.services).map(id=>`<option value="${id}">${cards.services[id].title}</option>`);
 writeFileSync('contact.html',form.replace(/<select id="service">.*?<\/select>/s,
   `<select id="service">\n${options.join('\n')}\n<option value="other">Other</option>\n</select>`));
+// Render the public directory URLs from the editable, flat HTML sources.
+for (const [key, directory] of Object.entries(directories)) {
+  mkdirSync(directory,{recursive:true});
+  const html = nested(read(key)).replace('<main>', '<!-- Generated by tools/build-details.mjs -->\n<main>');
+  writeFileSync(directory+'index.html',html);
+}
+writeSitemap(pages);

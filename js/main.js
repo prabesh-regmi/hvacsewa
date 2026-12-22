@@ -18,6 +18,16 @@ document.addEventListener('click', event => {
   if (!nav.contains(event.target) || menu.contains(event.target)) toggleMenu(false);
 });
 top&&top.addEventListener('click',()=>scrollTo({top:0}));
+// A local file preview has no server to resolve directory URLs to index.html.
+if (location.protocol === 'file:') {
+  for (const link of document.links) {
+    const url = new URL(link.href);
+    if (url.protocol === 'file:' && url.pathname.endsWith('/')) {
+      url.pathname += 'index.html';
+      link.href = url.href;
+    }
+  }
+}
 // reveal
 if ('IntersectionObserver' in window) {
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});

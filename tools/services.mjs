@@ -1,8 +1,8 @@
 // Copy for the static service pages. The catalog supplies each photo and short title.
 export default {
   maintenance: {
-    title: 'AC & HVAC maintenance',
-    intro: 'Weak airflow, dripping water or a room that takes longer to cool can be early signs that a unit needs attention. Arrange a one-time service or plan visits around your busiest months.',
+    title: 'AC servicing & maintenance in Kathmandu',
+    intro: 'Dust on filters and coils can reduce airflow. Our technicians clean and check your AC, including the drain, before the monsoon or whenever you need a service visit.',
     diagram: 'filter',
     steps: [
       ['Review the equipment', 'Tell us when the unit was last serviced, how many hours it runs and what has changed. We check the filter, coils, blower and drain for signs of buildup or wear.'],
@@ -12,6 +12,7 @@ export default {
     local: ['A roadside office in Kathmandu', 'A reception unit beside a busy entrance can collect dust faster than one in a closed meeting room. Compare both filters before putting them on the same schedule. Before the monsoon, include a drain check, especially where the pipe passes above a finished ceiling.'],
     prepare: 'Send your locality, number of indoor and outdoor units, last service date and any roof or balcony access restrictions.',
     faq: [
+      ['How much does AC servicing cost in Kathmandu?', 'The quote depends on the type and number of units, how easily we can reach them and the cleaning required. Send your locality and a photo of each type of unit. Ask for separate prices for routine servicing, parts and any repairs.'],
       ['How often should I book a service?', 'Start with the manufacturer’s maintenance schedule. Adjust it for actual running hours, dust and what the technician finds. A guesthouse running cooling most days may need attention sooner than a spare bedroom.'],
       ['Does maintenance include a gas refill?', 'A refrigerant refill is a separate decision. If performance is low after cleaning, ask for a diagnosis and a leak check before approving refrigerant work.'],
       ['When does an annual plan make sense?', 'Consider an AMC if you coordinate several units, need reminders or want planned visits outside busy periods. For a single seasonal unit, a one-off visit may be enough.']
@@ -19,8 +20,8 @@ export default {
     related: ['amc','tune-ups','repair']
   },
   installation: {
-    title: 'AC installation & replacement',
-    intro: 'Choosing an AC starts with the room. We plan capacity, indoor and outdoor positions, pipe routes and drainage before installing and testing the system.',
+    title: 'AC installation & replacement in Kathmandu',
+    intro: 'For a flat in Kathmandu Valley, we check room size, sunlight and outdoor unit access before fitting a split AC. For larger buildings, we compare ducted AC, VRF systems and central cooling.',
     diagram: 'room',
     steps: [
       ['Survey the space', 'We review room dimensions, roof exposure, glazing, occupancy and equipment that gives off heat. A busy shop and a bedroom of the same size can have quite different cooling needs.'],
@@ -36,8 +37,8 @@ export default {
     related: ['consultation','heating','maintenance']
   },
   repair: {
-    title: 'AC & HVAC repair',
-    intro: 'Tell us which room is affected, when the problem started and what the unit does when switched on. Those details help us distinguish an airflow problem from a control or equipment fault.',
+    title: 'AC repair in Kathmandu',
+    intro: 'Is your AC blowing warm air, leaking water or cutting out? Our technicians check airflow, drainage and controls to find the cause before recommending repairs.',
     diagram: 'filter',
     steps: [
       ['Narrow down the symptom', 'We compare the affected room with other zones and review any displayed error. A single weak outlet suggests a different starting point from an entire floor losing cooling.'],
@@ -48,12 +49,13 @@ export default {
     prepare: 'Share the model number if visible, error code, service history and a short description of the noise, leak or loss of cooling.',
     faq: [
       ['Will a cleaning visit solve weak cooling?', 'It may help when airflow is restricted. Repeated shutdowns, persistent water leaks and fault codes call for diagnosis.'],
+      ['Does weak cooling mean my AC needs a gas refill?', 'Restricted airflow and control faults can also reduce cooling. If a technician suspects low refrigerant, ask about a leak check and the cost of any repair before agreeing to a refill.'],
       ['Should I repair or replace an older unit?', 'Compare the cost and availability of parts, repeat failures, expected use and the installation cost of a replacement. Ask for the options before approving work.']
     ],
     related: ['emergency','maintenance','installation']
   },
   emergency: {
-    title: '24/7 emergency HVAC repairs',
+    title: '24/7 emergency AC & HVAC repair in Kathmandu',
     intro: 'For an urgent breakdown in Kathmandu, call 9851126882. Give the nearest landmark, the equipment affected and a number that someone on site can answer.',
     diagram: 'schedule',
     steps: [
@@ -87,7 +89,7 @@ export default {
     related: ['thermostats','maintenance','efficiency']
   },
   amc: {
-    title: 'Annual maintenance contracts',
+    title: 'AC annual maintenance contracts (AMC)',
     intro: 'An annual maintenance contract (AMC) brings scheduled visits and priority service into one plan. It gives the person responsible for your building a clear way to organise care across multiple units.',
     diagram: 'schedule',
     steps: [
@@ -138,7 +140,7 @@ export default {
     related: ['tune-ups','efficiency','heating']
   },
   iaq: {
-    title: 'Indoor air quality',
+    title: 'Indoor air quality assessments',
     intro: 'Dust near an entrance, a damp room and a stuffy classroom are different problems. We review where pollutants or moisture come from and how air enters, circulates and leaves.',
     diagram: 'filter',
     steps: [
@@ -155,7 +157,7 @@ export default {
     related: ['ventilation','ducts','maintenance']
   },
   consultation: {
-    title: 'HVAC design & consultation',
+    title: 'HVAC design & consultancy in Nepal',
     intro: 'Bring a drawing, a rough sketch or a list of rooms. We compare system types, equipment locations and operating costs while there is still time to adjust the building layout.',
     diagram: 'room',
     steps: [
@@ -206,7 +208,7 @@ export default {
     related: ['installation','thermostats','consultation']
   },
   ventilation: {
-    title: 'Fresh air & exhaust ventilation',
+    title: 'Fresh air & kitchen exhaust ventilation',
     intro: 'Ventilation brings outdoor air into occupied rooms and removes stale air or local sources of heat and odour. We plan the supply, exhaust and replacement air paths together.',
     diagram: 'duct',
     steps: [
@@ -223,8 +225,8 @@ export default {
     related: ['ducts','iaq','consultation']
   },
   refrigeration: {
-    title: 'Refrigeration & cold storage',
-    intro: 'A cold room has to handle incoming stock, door openings and daily loading patterns. We plan the refrigeration system around the product and how it moves through the facility.',
+    title: 'Cold storage & refrigeration in Nepal',
+    intro: 'We’ve designed and installed cold storage systems in Lamjung, Syangja and Gorkha. For your site, we plan refrigeration around the product, incoming temperature and daily loading schedule.',
     diagram: 'cold',
     steps: [
       ['Describe the load', 'Share the product requirements, incoming temperature, quantity per delivery, storage period and loading schedule. These inputs help distinguish holding chilled stock from cooling newly arrived goods.'],
