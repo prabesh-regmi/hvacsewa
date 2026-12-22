@@ -148,14 +148,18 @@ if (room) {
 
 // contact form
 const f=$('#contactForm');
-if(f){const msg=$('#message'),cnt=$('#count');msg.addEventListener('input',()=>cnt.textContent=msg.value.length+' / 500');
+if(f){
+const service = $('#service');
+const selected = new URLSearchParams(location.search).get('service');
+if ([...service.options].some(option => option.value === selected)) service.value = selected;
+const msg=$('#message'),cnt=$('#count');msg.addEventListener('input',()=>cnt.textContent=msg.value.length+' / 500');
 const bad=(el,ok)=>{el.closest('.field').classList.toggle('err',!ok);return ok};
 f.addEventListener('submit',e=>{e.preventDefault();
 const n=bad($('#name'),$('#name').value.trim().length>1),
 m=bad($('#email'),/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($('#email').value)),
 p=bad($('#phone'),!$('#phone').value||/^[+\d][\d\s-]{6,}$/.test($('#phone').value.trim()));
 if(!(n&&m&&p))return;
-const body=encodeURIComponent(`Name: ${$('#name').value}\nEmail: ${$('#email').value}\nPhone: ${$('#phone').value}\nService: ${$('#service').value}\n\n${msg.value}`);
+const body=encodeURIComponent(`Name: ${$('#name').value}\nEmail: ${$('#email').value}\nPhone: ${$('#phone').value}\nService: ${service.selectedOptions[0].textContent}\n\n${msg.value}`);
 $('.success').style.display='block';
 setTimeout(()=>{location.href='https://wa.me/9779851148141?text='+body},900)})}
 })();
