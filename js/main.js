@@ -2,36 +2,98 @@
 const $=(s,c=document)=>c.querySelector(s),$$=(s,c=document)=>[...c.querySelectorAll(s)];
 const nav=$('.nav'),burger=$('.burger'),menu=$('.menu'),top=$('.totop');
 addEventListener('scroll',()=>{nav.classList.toggle('scrolled',scrollY>20);top&&top.classList.toggle('show',scrollY>600)},{passive:true});
-burger&&burger.addEventListener('click',()=>{burger.classList.toggle('open');menu.classList.toggle('open')});
-top&&top.addEventListener('click',()=>scrollTo({top:0,behavior:'smooth'}));
+function toggleMenu(open) {
+  burger.classList.toggle('open', open);
+  burger.setAttribute('aria-expanded', String(open));
+  menu.classList.toggle('open', open);
+}
+burger.addEventListener('click', () => toggleMenu(!menu.classList.contains('open')));
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && menu.classList.contains('open')) {
+    toggleMenu(false);
+    burger.focus();
+  }
+});
+document.addEventListener('click', event => {
+  if (!nav.contains(event.target) || menu.contains(event.target)) toggleMenu(false);
+});
+top&&top.addEventListener('click',()=>scrollTo({top:0}));
 // reveal
+if ('IntersectionObserver' in window) {
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
-$$('.rv').forEach(el=>io.observe(el));
-// counters
-const co=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const el=e.target,end=+el.dataset.to,suf=el.dataset.suf||'';let t0;
-const step=t=>{t0=t0||t;const p=Math.min((t-t0)/1600,1),v=Math.floor(end*(1-Math.pow(1-p,3)));el.textContent=v+suf;p<1&&requestAnimationFrame(step)};requestAnimationFrame(step);co.unobserve(el)}),{threshold:.5});
-$$('[data-to]').forEach(el=>co.observe(el));
-// project filter
-const chips=$$('.chip');chips.forEach(c=>c.addEventListener('click',()=>{chips.forEach(x=>x.classList.remove('on'));c.classList.add('on');
-$$('.proj').forEach(p=>{const show=c.dataset.f==='all'||p.dataset.cat===c.dataset.f;p.classList.toggle('hide',!show)})}));
+$$('.rv').forEach(el=>{el.classList.add('reveal');io.observe(el)});
+}
 // image fallback
 $$('img[data-fallback]').forEach(img=>img.addEventListener('error',()=>{const d=document.createElement('div');d.className='init';d.textContent=img.dataset.fallback;img.replaceWith(d)}));
 $$('.logo img').forEach(img=>img.addEventListener('error',()=>{img.style.display='none';img.nextElementSibling.style.display='block'}));
-// hero slider (configured URLs, or auto-detects img/hero/hero-1.jpg, hero-2.jpg ...)
-const hs=$('.hero-slides');
-function initHero(imgs){if(!hs||!imgs.length)return;const slides=[],bs=[];const wrap=document.createElement('div');wrap.className='hero-dots';let cur=0,timer;
-imgs.forEach((u,i)=>{const d=document.createElement('div');d.className='hero-slide';d.style.backgroundImage='url("'+u+'")';hs.appendChild(d);slides.push(d);
-const bt=document.createElement('button');bt.setAttribute('aria-label','Show slide '+(i+1));bt.addEventListener('click',()=>{go(i);restart()});wrap.appendChild(bt);bs.push(bt)});
-if(imgs.length>1)hs.parentElement.appendChild(wrap);
-function go(i){slides[cur].classList.remove('active');bs[cur].classList.remove('on');cur=i;slides[cur].classList.add('active');bs[cur].classList.add('on')}
-function restart(){clearInterval(timer);if(imgs.length>1)timer=setInterval(()=>go((cur+1)%imgs.length),window.HERO_INTERVAL||5500)}
-go(0);restart();document.addEventListener('visibilitychange',()=>document.hidden?clearInterval(timer):restart())}
-if(hs){const cfg=(window.HERO_IMAGES||[]).filter(Boolean);
-if(cfg.length)initHero(cfg);else{const exts=['jpg','jpeg','png','webp'],found=[];let n=1;
-const test=u=>new Promise(r=>{const im=new Image();im.onload=()=>r(u);im.onerror=()=>r(null);im.src=u});
-(async()=>{for(n=1;n<=10;n++){let hit=null;for(const e of exts){hit=await test('img/hero/hero-'+n+'.'+e);if(hit)break}
-if(hit)found.push(hit);else if(n>1&&!found.length)break;else if(!hit&&found.length)break}
-initHero(found)})()}}
+// Homepage background carousel
+const hs = $('.hero-slides');
+if (hs && window.HERO_IMAGES?.length) {
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  let paused = motion.matches, current = 0, timer;
+  const controls = document.createElement('div');
+  controls.className = 'hero-dots';
+  controls.setAttribute('role', 'group');
+  controls.setAttribute('aria-label', 'Background photos');
+  const play = document.createElement('button');
+  play.className = 'hero-play';
+  controls.append(play);
+
+  const slides = window.HERO_IMAGES.map((url, index) => {
+    const slide = document.createElement('div');
+    slide.className = 'hero-slide';
+    slide.style.backgroundImage = 'url("' + url + '")';
+    hs.append(slide);
+    const dot = document.createElement('button');
+    dot.setAttribute('aria-label', 'Show slide ' + (index + 1));
+    dot.addEventListener('click', () => {show(index); restart()});
+    controls.append(dot);
+    return {slide, dot};
+  });
+
+  function show(index) {
+    current = index;
+    slides.forEach(({slide, dot}, i) => {
+      slide.classList.toggle('active', i === current);
+      dot.classList.toggle('on', i === current);
+      dot.setAttribute('aria-current', String(i === current));
+    });
+  }
+
+  function restart() {
+    clearInterval(timer);
+    play.classList.toggle('paused', paused);
+    play.setAttribute('aria-label', paused ? 'Play slideshow' : 'Pause slideshow');
+    if (!document.hidden && !paused) {
+      timer = setInterval(() => show((current + 1) % slides.length), window.HERO_INTERVAL);
+    }
+  }
+  show(0);
+  if (slides.length > 1) {
+    hs.parentElement.append(controls);
+    play.addEventListener('click', () => {paused = !paused; restart()});
+    motion.addEventListener('change', () => {paused = motion.matches; restart()});
+    document.addEventListener('visibilitychange', restart);
+    restart();
+  }
+}
+
+const room = $('.airflow');
+if (room) {
+  const buttons = $$('.air-modes button', room);
+  const captions = $$('.air-description [data-mode]', room);
+  buttons.forEach(button => button.addEventListener('click', () => {
+    const mode = button.dataset.mode;
+    room.dataset.mode = mode;
+    buttons.forEach(item => item.setAttribute('aria-pressed', String(button === item)));
+    captions.forEach(item => item.hidden = item.dataset.mode !== mode);
+  }));
+  const pause = $('.air-pause', room);
+  pause.addEventListener('click', () => {
+    pause.textContent = room.classList.toggle('paused') ? 'Resume airflow' : 'Pause airflow';
+  });
+}
+
 // contact form
 const f=$('#contactForm');
 if(f){const msg=$('#message'),cnt=$('#count');msg.addEventListener('input',()=>cnt.textContent=msg.value.length+' / 500');
